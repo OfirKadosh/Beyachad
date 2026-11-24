@@ -90,6 +90,30 @@ function Form({ id }: { id?: string }) {
           onChangeText={(v) => update("name", v)}
           maxLength={100}
         />
+        <Field
+          label="הצעת מחיר בשקלים — רשות"
+          value={quote}
+          onChangeText={setQuote}
+          keyboardType="decimal-pad"
+        />
+        <Choice
+          label="סטטוס"
+          value={draft.status}
+          options={Object.entries(vendorStatuses).map(([value, label]) => ({
+            value: value as VendorDraft["status"],
+            label,
+          }))}
+          onChange={(v) => update("status", v)}
+        />
+        <Field
+          label="מה אנחנו מקבלים"
+          value={draft.notes}
+          onChangeText={(v) => update("notes", v)}
+          placeholder="פרטו מה כלול בהצעה, כמו שעות שירות, ציוד ותוספות"
+          multiline
+          numberOfLines={4}
+          maxLength={2000}
+        />
         <Choice
           label="קטגוריית ספק"
           value={draft.category}
@@ -98,15 +122,6 @@ function Form({ id }: { id?: string }) {
             label,
           }))}
           onChange={(v) => update("category", v)}
-        />
-        <Choice
-          label="מצב הספק"
-          value={draft.status}
-          options={Object.entries(vendorStatuses).map(([value, label]) => ({
-            value: value as VendorDraft["status"],
-            label,
-          }))}
-          onChange={(v) => update("status", v)}
         />
         <Field
           label="איש קשר — רשות"
@@ -122,25 +137,11 @@ function Form({ id }: { id?: string }) {
           maxLength={40}
         />
         <Field
-          label="הצעת מחיר בשקלים — רשות"
-          value={quote}
-          onChangeText={setQuote}
-          keyboardType="decimal-pad"
-        />
-        <Field
           label="מחיר שסוכם בשקלים"
           value={agreed}
           onChangeText={setAgreed}
           keyboardType="decimal-pad"
           placeholder="חובה כאשר הספק נסגר"
-        />
-        <Field
-          label="הערות לספק — רשות"
-          value={draft.notes}
-          onChangeText={(v) => update("notes", v)}
-          multiline
-          numberOfLines={4}
-          maxLength={2000}
         />
         <Button
           title="שמירת ספק"

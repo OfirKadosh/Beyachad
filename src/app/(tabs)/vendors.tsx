@@ -51,7 +51,7 @@ function List() {
         label="חיפוש ספקים"
         value={query}
         onChangeText={setQuery}
-        placeholder="שם, איש קשר או הערה"
+        placeholder="שם, איש קשר או מה כלול בהצעה"
       />
       <Choice<"all" | Vendor["status"]>
         label="מצב ספקים"
@@ -80,14 +80,22 @@ function List() {
         return (
           <Card key={v.id}>
             <Text style={styles.heading}>{v.name}</Text>
-            <Text style={styles.muted}>
-              {vendorCategories[v.category]} · {vendorStatuses[v.status]}
-            </Text>
             <Text style={styles.text}>
-              {v.status === "booked"
-                ? `מחיר שסוכם: ${money(totals.committed)}`
-                : `הצעת מחיר: ${v.quote_cents === null ? "טרם התקבלה" : money(v.quote_cents)}`}
+              הצעת מחיר:{" "}
+              {v.quote_cents === null ? "טרם התקבלה" : money(v.quote_cents)}
             </Text>
+            <Text style={styles.muted}>
+              סטטוס: {vendorStatuses[v.status]} · {vendorCategories[v.category]}
+            </Text>
+            <Text style={styles.text}>מה אנחנו מקבלים</Text>
+            <Text numberOfLines={3} style={styles.muted}>
+              {v.notes || "טרם הוגדר פירוט ההצעה"}
+            </Text>
+            {v.status === "booked" && (
+              <Text style={styles.text}>
+                מחיר שסוכם: {money(totals.committed)}
+              </Text>
+            )}
             {v.status === "booked" && (
               <Text style={styles.muted}>
                 שולם {money(totals.paid)} · נותר לתשלום{" "}

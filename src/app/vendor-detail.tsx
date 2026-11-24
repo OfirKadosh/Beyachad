@@ -64,7 +64,10 @@ function Detail() {
             ? "טרם התקבלה"
             : money(vendor.quote_cents)}
         </Text>
-        {!!vendor.notes && <Text style={styles.text}>{vendor.notes}</Text>}
+        <Text style={styles.heading}>מה אנחנו מקבלים</Text>
+        <Text style={styles.text}>
+          {vendor.notes || "טרם הוגדר פירוט ההצעה"}
+        </Text>
         <Button
           title="עריכת פרטי ספק"
           secondary
