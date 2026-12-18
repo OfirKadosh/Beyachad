@@ -193,6 +193,8 @@ export function DocumentProvider({ children }: PropsWithChildren) {
         local.mime_type,
         base64ToBytes(local.base64),
       );
+      if (local.mime_type.startsWith("image/"))
+        return `data:${local.mime_type};base64,${local.base64}`;
       return openLocalDocument(
         base64ToBytes(local.base64),
         local.name,
@@ -204,7 +206,8 @@ export function DocumentProvider({ children }: PropsWithChildren) {
       .createSignedUrl(`${doc.wedding_id}/${doc.id}`, 60);
     if (e || !data?.signedUrl)
       throw Error("לא ניתן לפתוח את המסמך. נסו לרענן.");
-    if (Platform.OS === "web") return data.signedUrl;
+    if (Platform.OS === "web" || doc.mime_type.startsWith("image/"))
+      return data.signedUrl;
     await Linking.openURL(data.signedUrl);
     return null;
   }

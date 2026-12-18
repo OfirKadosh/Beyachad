@@ -1,5 +1,30 @@
 import { View } from "react-native";
-export function DocumentPreview({ url, name }: { url: string; name: string }) {
+export function DocumentPreview({
+  url,
+  name,
+  mime,
+}: {
+  url: string;
+  name: string;
+  mime: string;
+}) {
+  if (mime.startsWith("image/")) {
+    return (
+      <img
+        src={url}
+        alt={name}
+        referrerPolicy="no-referrer"
+        style={{
+          display: "block",
+          width: "100%",
+          height: "auto",
+          maxHeight: "65vh",
+          objectFit: "contain",
+          alignSelf: "center",
+        }}
+      />
+    );
+  }
   return (
     <View style={{ height: 460, borderRadius: 16, overflow: "hidden" }}>
       <iframe

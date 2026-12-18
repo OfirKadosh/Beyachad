@@ -31,9 +31,11 @@ export default function Documents() {
     [vendorId, setVendor] = useState(initialVendor ?? ""),
     [paymentId, setPayment] = useState(initialPayment ?? "");
   const [confirm, setConfirm] = useState<string | null>(null),
-    [preview, setPreview] = useState<{ url: string; name: string } | null>(
-      null,
-    ),
+    [preview, setPreview] = useState<{
+      url: string;
+      name: string;
+      mime: string;
+    } | null>(null),
     [pickerError, setPickerError] = useState("");
   const [onlyLinked, setOnlyLinked] = useState(!!initialVendor);
   if (store.loading) return <Loading />;
@@ -138,7 +140,7 @@ export default function Documents() {
       {preview && (
         <Card>
           <Text style={styles.heading}>{preview.name}</Text>
-          <DocumentPreview url={preview.url} name={preview.name} />
+          <DocumentPreview {...preview} />
           <Button
             title="סגירת תצוגת המסמך"
             secondary
@@ -182,7 +184,8 @@ export default function Documents() {
             onPress={() => {
               void action.run(async () => {
                 const url = await store.open(doc);
-                if (url) setPreview({ url, name: doc.name });
+                if (url)
+                  setPreview({ url, name: doc.name, mime: doc.mime_type });
               });
             }}
           />
