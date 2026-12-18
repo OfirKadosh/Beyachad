@@ -31,7 +31,7 @@ export default function Budget() {
 }
 function Content() {
   const finance = useFinance();
-  const { wedding } = useWedding();
+  const { canManage, wedding } = useWedding();
   const action = useAction();
   const [editing, setEditing] = useState(false);
   const [baseline, setBaseline] = useState<Wedding | null>(null);
@@ -57,24 +57,26 @@ function Content() {
             ? "טרם הוגדר"
             : money(Math.round(wedding.budget * 100))}
         </Text>
-        <Button
-          title="עדכון יעד התקציב"
-          secondary
-          disabled={action.busy}
-          onPress={() => {
-            setBaseline(wedding);
-            setTarget(
-              moneyInput(
-                wedding?.budget == null
-                  ? null
-                  : Math.round(wedding.budget * 100),
-              ),
-            );
-            setEditing(true);
-          }}
-        />
+        {canManage && (
+          <Button
+            title="עדכון יעד התקציב"
+            secondary
+            disabled={action.busy}
+            onPress={() => {
+              setBaseline(wedding);
+              setTarget(
+                moneyInput(
+                  wedding?.budget == null
+                    ? null
+                    : Math.round(wedding.budget * 100),
+                ),
+              );
+              setEditing(true);
+            }}
+          />
+        )}
       </Card>
-      {editing && (
+      {canManage && editing && (
         <Card>
           <Field
             label="יעד תקציב בשקלים"

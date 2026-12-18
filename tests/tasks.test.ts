@@ -150,3 +150,17 @@ test("versioned editing and deletion reject stale or removed tasks", () => {
   assert.throws(() => removeTask([], original));
   assert.deepEqual(removeTask(updated, updated[0]), []);
 });
+
+test("family assignments keep couple tasks out of the family personal list", () => {
+  const owner = "family:00000000-0000-0000-0000-00000000000d";
+  const item = task("Call", { owner });
+  const wedding: Wedding = {
+    id: "w", partner_one: "", partner_two: "", budget: null, wedding_date: null,
+    family: [{ slot: owner, name: "Mom" }],
+  };
+  assert.equal(assigneeLabel(owner, wedding, "one"), "Mom");
+  assert.equal(validateTask(item).owner, owner);
+  assert.equal(belongsToMe(item, owner), true);
+  assert.equal(belongsToMe(item, "two"), false);
+  assert.equal(belongsToMe(task("shared"), owner), false);
+});

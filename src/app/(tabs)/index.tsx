@@ -32,7 +32,7 @@ import {
 import { useWedding } from "../../providers/WeddingProvider";
 import { useAuth } from "../../providers/AuthProvider";
 export default function Home() {
-  const { wedding, tasks, viewerSlot, addTask } = useWedding();
+  const { canManage, wedding, tasks, viewerSlot, addTask } = useWedding();
   const { isDemo } = useAuth();
   const action = useAction();
   const finance = useFinance();
@@ -127,15 +127,17 @@ export default function Home() {
                 ? "מאחלים לכם יום מלא אהבה."
                 : "כל התכנון והזיכרונות נשארים כאן."}
         </Text>
-        <Button
-          title={
-            wedding?.wedding_date
-              ? "עדכון פרטי החתונה"
-              : "בחירת תאריך ופרטי החתונה"
-          }
-          secondary
-          onPress={() => router.push("/wedding-details")}
-        />
+        {canManage && (
+          <Button
+            title={
+              wedding?.wedding_date
+                ? "עדכון פרטי החתונה"
+                : "בחירת תאריך ופרטי החתונה"
+            }
+            secondary
+            onPress={() => router.push("/wedding-details")}
+          />
+        )}
       </LinearGradient>
       <View style={[styles.row, { alignItems: "stretch" }]}>
         <View

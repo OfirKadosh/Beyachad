@@ -15,7 +15,7 @@ import {
 import { Choice } from "../components/Choice";
 import { type Task } from "../core/domain";
 import {
-  assigneeLabel,
+  assignees,
   categoryLabels,
   emptyTask,
   priorityLabels,
@@ -89,16 +89,7 @@ function Editor({ id }: { id?: string }) {
         <Choice
           label="אחריות"
           value={draft.owner}
-          options={(
-            [
-              "both",
-              store.viewerSlot,
-              store.viewerSlot === "one" ? "two" : "one",
-            ] as const
-          ).map((value) => ({
-            value,
-            label: assigneeLabel(value, store.wedding, store.viewerSlot),
-          }))}
+          options={assignees(store.wedding, store.viewerSlot)}
           onChange={(v) => update("owner", v)}
           disabled={action.busy}
         />

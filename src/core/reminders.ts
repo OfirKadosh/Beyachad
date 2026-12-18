@@ -2,7 +2,7 @@ import type { Meeting } from "./meetings";
 import type { Task } from "./domain";
 import type { Payment } from "./finance";
 import { wallTimeToInstant } from "./meetingTime";
-import { belongsToMe, type MemberSlot } from "./tasks";
+import { assignedTo, belongsToMe, type MemberSlot } from "./tasks";
 export type ReminderItem = {
   key: string;
   kind: "meeting" | "task" | "payment";
@@ -20,10 +20,7 @@ export function buildReminders(
 ): ReminderItem[] {
   const items: ReminderItem[] = [];
   for (const m of meetings)
-    if (
-      m.status === "scheduled" &&
-      (m.owner === "both" || m.owner === viewer)
-    ) {
+    if (m.status === "scheduled" && assignedTo(m.owner, viewer)) {
       const at = Date.parse(m.starts_at);
       items.push({
         key: `meeting:${m.id}`,

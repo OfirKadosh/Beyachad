@@ -1,5 +1,8 @@
 import { parseMoney } from "./money";
+export type FamilySlot = `family:${string}`;
 export type Wedding = {
+  family?: { slot: FamilySlot; name: string }[];
+
   id: string;
   partner_one: string;
   partner_two: string;
@@ -12,7 +15,7 @@ export type Task = {
   id: string;
   wedding_id: string;
   title: string;
-  owner: "both" | "one" | "two";
+  owner: "both" | "one" | "two" | FamilySlot;
   completed: boolean;
   recommendation_key: string | null;
   version: number;

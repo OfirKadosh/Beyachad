@@ -146,9 +146,13 @@ export function guestSideLabel(
   const name = side === "one" ? wedding?.partner_one : wedding?.partner_two;
   return name
     ? `הצד של ${name}`
-    : side === viewer
-      ? "הצד שלי"
-      : "הצד של בן/בת הזוג";
+    : viewer.startsWith("family:")
+      ? side === "one"
+        ? "צד 1"
+        : "צד 2"
+      : side === viewer
+        ? "הצד שלי"
+        : "הצד של בן/בת הזוג";
 }
 export function selectGuests(
   guests: GuestInvitation[],

@@ -38,7 +38,7 @@ export default function Setup() {
         {joining ? (
           <>
             <Field
-              label="קוד הזמנה מבן או בת הזוג"
+              label="קוד הזמנה לחתונה"
               value={token}
               onChangeText={setToken}
               autoCapitalize="none"

@@ -16,7 +16,7 @@ import { useWedding } from "../providers/WeddingProvider";
 import { requireBackend } from "../services/backend";
 export default function Account() {
   const auth = useAuth(),
-    { wedding, leaveWedding } = useWedding(),
+    { wedding, leaveWedding, canManage } = useWedding(),
     action = useAction();
   const [mode, setMode] = useState<"leave" | "delete" | null>(null),
     [confirmation, setConfirmation] = useState(""),
@@ -33,8 +33,9 @@ export default function Account() {
       <Card>
         <Text style={styles.heading}>עוזבים מרחב משותף?</Text>
         <Text style={styles.text}>
-          אם בן או בת הזוג נשארים, הנתונים המשותפים נשארים אצלם והם מקבלים בעלות
-          על המרחב. ההקצאות לפי הצדדים נשמרות. הזמנה עתידית תחליף את הצד שעזב.
+          {!canManage
+            ? "בעזיבה, המשימות והפגישות שלכם יחזרו לאחריות בני הזוג."
+            : "אם בן או בת הזוג נשארים, הנתונים המשותפים נשארים אצלם והם מקבלים בעלות על המרחב. ההקצאות לפי הצדדים נשמרות. הזמנה עתידית תחליף את הצד שעזב. לפני עזיבת בן הזוג האחרון יש להסיר את בני המשפחה."}
         </Text>
         <Text style={styles.muted}>
           אם אתם האחרונים במרחב, הנתונים יימחקו. יש למחוק קודם את כל המסמכים. לא

@@ -1,3 +1,5 @@
+import type { Task } from "./domain";
+import { validOwner } from "./tasks";
 import { validTimeZone } from "./meetingTime";
 export const meetingStatuses = {
   scheduled: "מתוכננת",
@@ -11,7 +13,7 @@ export type MeetingDraft = {
   duration_minutes: number;
   location: string;
   vendor_id: string | null;
-  owner: "both" | "one" | "two";
+  owner: Task["owner"];
   status: keyof typeof meetingStatuses;
   reminder_minutes: number | null;
   notes: string;
@@ -43,7 +45,7 @@ export function validateMeeting(input: MeetingDraft): MeetingDraft {
   )
     throw Error("יש לבחור אזור זמן ומשך של 15–1,440 דקות.");
   if (
-    !["both", "one", "two"].includes(input.owner) ||
+    !validOwner(input.owner) ||
     !Object.hasOwn(meetingStatuses, input.status) ||
     !(
       input.reminder_minutes === null ||
@@ -78,8 +80,8 @@ export function overlappingMeetings(
     (m) =>
       m.id !== id &&
       m.status === "scheduled" &&
-      (m.owner === "both" ||
-        draft.owner === "both" ||
+      ((m.owner === "both" && !draft.owner.startsWith("family:")) ||
+        (draft.owner === "both" && !m.owner.startsWith("family:")) ||
         m.owner === draft.owner) &&
       Date.parse(m.starts_at) < end &&
       Date.parse(m.starts_at) + m.duration_minutes * 60000 > start,

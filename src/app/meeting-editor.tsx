@@ -25,7 +25,7 @@ import {
   meetingWallTime,
   wallTimeToInstant,
 } from "../core/meetingTime";
-import { assigneeLabel } from "../core/tasks";
+import { assignees } from "../core/tasks";
 import { useMeetings } from "../providers/MeetingProvider";
 import { useWedding } from "../providers/WeddingProvider";
 import { useFinance } from "../providers/FinanceProvider";
@@ -179,12 +179,7 @@ function Form({ id, fromList }: { id?: string; fromList?: string }) {
         <Choice
           label="אחריות לפגישה"
           value={draft.owner}
-          options={(
-            ["both", viewerSlot, viewerSlot === "one" ? "two" : "one"] as const
-          ).map((value) => ({
-            value,
-            label: assigneeLabel(value, wedding, viewerSlot),
-          }))}
+          options={assignees(wedding, viewerSlot)}
           onChange={(v) => update("owner", v)}
           disabled={action.busy}
         />

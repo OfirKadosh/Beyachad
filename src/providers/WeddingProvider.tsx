@@ -34,6 +34,8 @@ type Store = {
   wedding: Wedding | null;
   tasks: Task[];
   viewerSlot: MemberSlot;
+  canManage: boolean;
+  familyEnabled: boolean;
   loading: boolean;
   error: string;
   reload(): Promise<void>;
@@ -53,6 +55,7 @@ export function WeddingProvider({ children }: PropsWithChildren) {
   const { userId, isDemo } = useAuth();
   const [wedding, setWedding] = useState<Wedding | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [familyEnabled, setFamilyEnabled] = useState(false);
   const [viewerSlot, setViewerSlot] = useState<MemberSlot>("one");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -88,12 +91,7 @@ export function WeddingProvider({ children }: PropsWithChildren) {
                 .select("*")
                 .eq("wedding_id", data.id)
                 .order("created_at"),
-              db
-                .from("wedding_members")
-                .select("member_slot")
-                .eq("wedding_id", data.id)
-                .eq("user_id", userId)
-                .single(),
+              db.from("wedding_members").select("*").eq("wedding_id", data.id),
             ])
           : [
               { data: [], error: null },
@@ -102,9 +100,22 @@ export function WeddingProvider({ children }: PropsWithChildren) {
         if (result.error || membership.error)
           throw result.error || membership.error;
         if (current !== generation.current) return;
-        setWedding(data);
+        const members = membership.data ?? [];
+        const self = members.find((m) => m.user_id === userId);
+        if (data && !self) throw Error("Membership expired");
+        setFamilyEnabled(!!self && "family_name" in self);
+        setWedding(
+          data
+            ? {
+                ...data,
+                family: members
+                  .filter((m) => m.role === "family")
+                  .map((m) => ({ slot: m.member_slot, name: m.family_name })),
+              }
+            : null,
+        );
         setTasks((result.data ?? []).map(normalizeTask));
-        setViewerSlot(membership.data?.member_slot === "two" ? "two" : "one");
+        setViewerSlot(self?.member_slot ?? "one");
       }
       if (current === generation.current) setError("");
     } catch {
@@ -362,6 +373,8 @@ export function WeddingProvider({ children }: PropsWithChildren) {
         wedding,
         tasks,
         viewerSlot,
+        canManage: viewerSlot === "one" || viewerSlot === "two",
+        familyEnabled,
         loading,
         error,
         reload,

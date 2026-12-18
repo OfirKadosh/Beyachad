@@ -1,6 +1,24 @@
 import { parseDate, validateTitle, type Task, type Wedding } from "./domain";
 
-export type MemberSlot = "one" | "two";
+export type MemberSlot = Exclude<Task["owner"], "both">;
+export function validOwner(owner: string) {
+  return (
+    ["both", "one", "two"].includes(owner) ||
+    /^family:[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(owner)
+  );
+}
+export function assignees(wedding: Wedding | null, viewer: MemberSlot) {
+  const slots: Task["owner"][] = [
+    "both",
+    "one",
+    "two",
+    ...(wedding?.family ?? []).map((f) => f.slot),
+  ];
+  return slots.map((value) => ({
+    value,
+    label: assigneeLabel(value, wedding, viewer),
+  }));
+}
 export type TaskDraft = Pick<
   Task,
   "title" | "owner" | "status" | "priority" | "category" | "due_date" | "notes"
@@ -51,7 +69,7 @@ export function normalizeTask(
 }
 export function validateTask(input: TaskDraft): TaskDraft {
   if (
-    !["both", "one", "two"].includes(input.owner) ||
+    !validOwner(input.owner) ||
     !Object.hasOwn(statusLabels, input.status) ||
     !Object.hasOwn(priorityLabels, input.priority) ||
     !Object.hasOwn(categoryLabels, input.category)
@@ -74,14 +92,26 @@ export function assigneeLabel(
   wedding: Wedding | null,
   viewer: MemberSlot,
 ) {
-  if (owner === "both") return "שנינו";
+  if (owner === "both") return wedding?.family?.length ? "בני הזוג" : "שנינו";
+  if (owner !== "one" && owner !== "two")
+    return wedding?.family?.find((f) => f.slot === owner)?.name ?? "בן משפחה";
+  if (viewer.startsWith("family:"))
+    return (
+      (owner === "one" ? wedding?.partner_one : wedding?.partner_two) ||
+      (owner === "one" ? "צד 1" : "צד 2")
+    );
   return (
     (owner === "one" ? wedding?.partner_one : wedding?.partner_two) ||
     (owner === viewer ? "אני" : "בן/בת הזוג")
   );
 }
 export function belongsToMe(task: Task, viewer: MemberSlot) {
-  return task.owner === "both" || task.owner === viewer;
+  return assignedTo(task.owner, viewer);
+}
+export function assignedTo(owner: Task["owner"], viewer: MemberSlot) {
+  return (
+    owner === viewer || (owner === "both" && !viewer.startsWith("family:"))
+  );
 }
 export function localDateKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

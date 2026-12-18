@@ -14,12 +14,19 @@ import {
 } from "../components/ui";
 import { useWedding } from "../providers/WeddingProvider";
 export default function WeddingDetails() {
-  const { wedding, saveDetails } = useWedding();
+  const { wedding, saveDetails, canManage } = useWedding();
   const [original] = useState(wedding);
   const [one, setOne] = useState(original?.partner_one ?? "");
   const [two, setTwo] = useState(original?.partner_two ?? "");
   const [date, setDate] = useState(original?.wedding_date ?? "");
   const action = useAction();
+  if (!canManage)
+    return (
+      <Screen>
+        <Title>רק בני הזוג יכולים לערוך את פרטי החתונה</Title>
+        <Button title="חזרה לבית" onPress={() => router.replace("/")} />
+      </Screen>
+    );
   return (
     <Screen>
       <Button

@@ -49,6 +49,74 @@ test("full migration chain: shared details, document isolation, ownership and ac
     const other = await scalar<string>(
       `select create_wedding('other','',null,null)`,
     );
+    await t.test(
+      "family can work but cannot change settings or manage access",
+      async () => {
+        await as(b);
+        const code = await scalar<string>(
+          "select create_family_invite($1,'Mom')",
+          [w],
+        );
+        await as(d);
+        await db.query("select accept_invite($1)", [code]);
+        const slot = "family:" + d;
+        assert.equal(
+          await scalar(
+            "select member_slot from wedding_members where role='family'",
+          ),
+          slot,
+        );
+        await db.query(
+          "insert into tasks(wedding_id,title,owner) values($1,'family task',$2)",
+          [w, slot],
+        );
+        assert.equal(
+          await scalar(
+            "update tasks set completed=true where title='family task' returning status",
+          ),
+          "done",
+        );
+        await assert.rejects(
+          db.query("select save_wedding_details($1,1,'x','',null)", [w]),
+          /Forbidden/,
+        );
+        await assert.rejects(
+          db.query("select set_wedding_budget($1,1,200)", [w]),
+        );
+        await assert.rejects(
+          db.query("select create_family_invite($1,'X')", [w]),
+          /Forbidden/,
+        );
+        await assert.rejects(
+          db.query("select create_invite($1)", [w]),
+          /Owner required/,
+        );
+        await assert.rejects(
+          db.query("select remove_family_member($1,$2)", [w, slot]),
+          /Forbidden/,
+        );
+        await as(c);
+        await assert.rejects(
+          db.query(
+            "insert into tasks(wedding_id,title,owner) values($1,'invalid',$2)",
+            [other, slot],
+          ),
+          /Invalid assignment/,
+        );
+        await as(a);
+        await db.query("select remove_family_member($1,$2)", [w, slot]);
+        assert.equal(
+          await scalar("select owner from tasks where title='family task'"),
+          "both",
+        );
+        await as(d);
+        assert.equal(await scalar("select count(*)::int from tasks"), 0);
+        await assert.rejects(
+          db.query("select accept_invite($1)", [code]),
+          /Invalid invitation/,
+        );
+      },
+    );
     const doc = "10000000-0000-4000-8000-000000000001",
       vendor = "10000000-0000-4000-8000-000000000002",
       foreignVendor = "10000000-0000-4000-8000-000000000003";
